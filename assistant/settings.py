@@ -10,20 +10,25 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-rmdekh2ncrp41!8ev_q-nveahxxzj%o**dbwp__-i2kl*w59m5'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-development-only-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = []
 
@@ -117,3 +122,15 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR  # uploads land in BASE_DIR/documents/
+
+# Retrieval pipeline
+RAG_DOCUMENTS_DIR = BASE_DIR / 'documents'
+RAG_INDEX_PATH = BASE_DIR / 'faiss_index.bin'
+RAG_EMBEDDING_MODEL = os.getenv('RAG_EMBEDDING_MODEL', 'all-MiniLM-L6-v2')
+RAG_QUERY_PREFIX = os.getenv('RAG_QUERY_PREFIX', '')  # e.g. the bge query instruction
+RAG_EMBED_BATCH_SIZE = 64
+RAG_CHUNK_MAX_TOKENS = 200  # clamped to the embedding model's sequence limit
+RAG_CHUNK_OVERLAP_TOKENS = 40

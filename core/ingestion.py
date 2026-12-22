@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-import pymupdf
 from django.conf import settings
 from django.db import transaction
 
@@ -25,6 +24,7 @@ from .embedding import (
     token_counts,
 )
 from .models import Chunk, Document
+from .pdf import extract_pages
 
 
 class IngestError(RuntimeError):
@@ -47,11 +47,6 @@ def file_sha256(path: Path) -> str:
         for block in iter(lambda: handle.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def extract_pages(path: Path) -> list[tuple[int, str]]:
-    with pymupdf.open(path) as pdf:
-        return [(i + 1, " ".join(page.get_text("text").split())) for i, page in enumerate(pdf)]
 
 
 def _set_status(document: Document, status: str) -> None:

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document Assistant</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1a1d21; }
+    main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+    section { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+    h1 { margin: 0 0 16px; } h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    textarea, input[type=text] { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; border: 1px solid #c3c9d0; border-radius: 6px; }
+    button { font: inherit; padding: 6px 14px; border: 0; border-radius: 6px; background: #2457d6; color: #fff; cursor: pointer; }
+    button.danger { background: #b3261e; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .messages { list-style: none; padding: 0; margin: 0 0 16px; }
+    .messages li { padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; background: #e8f0fe; }
+    .messages li.error, .error { background: #fde7e9; color: #8c1d18; padding: 8px 12px; border-radius: 6px; }
+    .answer { margin-top: 16px; padding: 12px 16px; border-left: 4px solid #2457d6; background: #f3f6fd; }
+    .answer.refused { border-color: #8a6d00; background: #fff8e1; }
+    .meta { color: #5c6670; font-size: .85rem; }
+    details { margin: 6px 0; } summary { cursor: pointer; } details p { white-space: pre-wrap; font-size: .9rem; }
+    table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #e6e9ed; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Document Assistant</h1>
+
+  {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <section>
+    <h2>Ask a question</h2>
+    <form method="post" action="{% url 'index' %}">
+      {% csrf_token %}
+      <textarea name="question" rows="3" required placeholder="Ask about your documents">{{ question }}</textarea>
+      <div class="row"><button type="submit">Ask</button></div>
+    </form>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    {% if answer %}
+    <div class="answer{% if answer.refused %} refused{% endif %}">
+      <p>{{ answer.text|linebreaksbr }}</p>
+      <p class="meta">retrieval {{ answer.retrieval_ms|floatformat:0 }} ms · generation {{ answer.generation_ms|floatformat:0 }} ms</p>
+      {% if answer.sources %}
+      <h3>Sources</h3>
+      {% for source in answer.sources %}
+      <details{% if source.cited %} open{% endif %}>
+        <summary>[{{ source.number }}] {{ source.document_title }}, {{ source.pages }} · score {{ source.score|floatformat:2 }}{% if source.cited %} · cited{% endif %}</summary>
+        <p>{{ source.text }}</p>
+      </details>
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Documents</h2>
+    <form method="post" action="{% url 'upload' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="text" name="title" placeholder="Title (optional)">
+      <div class="row">
+        <input type="file" name="document" accept="application/pdf,.pdf" required>
+        <button type="submit">Upload and index</button>
+      </div>
+    </form>
+    {% if documents %}
+    <table>
+      <thead><tr><th>Title</th><th>Pages</th><th>Chunks</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for document in documents %}
+        <tr>
+          <td>{{ document.title }}</td>
+          <td>{{ document.page_count }}</td>
+          <td>{{ document.chunk_count }}</td>
+          <td>{{ document.get_processing_status_display }}</td>
+          <td>
+            <form method="post" action="{% url 'remove' document.pk %}">
+              {% csrf_token %}<button class="danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="meta">No documents yet.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

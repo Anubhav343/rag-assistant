@@ -19,6 +19,10 @@ class RetrievedChunk:
     score: float
 
 
+def page_label(page_start: int, page_end: int) -> str:
+    return f"p.{page_start}" if page_start == page_end else f"pp.{page_start}-{page_end}"
+
+
 def retrieve(query: str, top_k: int = 5) -> list[RetrievedChunk]:
     hits = indexing.search(embed_query(query), top_k)
     chunks = Chunk.objects.select_related("document").in_bulk([chunk_id for chunk_id, _ in hits])

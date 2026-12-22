@@ -2,7 +2,7 @@
 from django.core.management.base import BaseCommand, CommandError
 
 from core.indexing import IndexNotBuilt
-from core.retrieval import retrieve
+from core.retrieval import page_label, retrieve
 
 
 class Command(BaseCommand):
@@ -18,10 +18,6 @@ class Command(BaseCommand):
         except IndexNotBuilt as exc:
             raise CommandError(str(exc))
         for rank, hit in enumerate(hits, start=1):
-            pages = (
-                f"p.{hit.page_start}"
-                if hit.page_start == hit.page_end
-                else f"pp.{hit.page_start}-{hit.page_end}"
-            )
+            pages = page_label(hit.page_start, hit.page_end)
             self.stdout.write(f"{rank}. [{hit.score:.3f}] {hit.document_title} {pages}")
             self.stdout.write(f"   {hit.text[:200]}...")

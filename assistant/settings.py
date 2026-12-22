@@ -30,7 +30,7 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-development-only-ke
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1",]
 
 
 # Application definition
@@ -134,3 +134,11 @@ RAG_QUERY_PREFIX = os.getenv('RAG_QUERY_PREFIX', '')  # e.g. the bge query instr
 RAG_EMBED_BATCH_SIZE = 64
 RAG_CHUNK_MAX_TOKENS = 200  # clamped to the embedding model's sequence limit
 RAG_CHUNK_OVERLAP_TOKENS = 40
+RAG_TOP_K = 5
+RAG_MIN_SCORE = float(os.getenv('RAG_MIN_SCORE', '0.30'))  # cosine; provisional, tuned by the answer eval
+MAX_UPLOAD_MB = 50
+
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-flash-lite-latest')  # confirm with `manage.py list_models`
+GEMINI_TIMEOUT_SECONDS = 60
+GEMINI_MAX_ATTEMPTS = 3

@@ -61,9 +61,9 @@ def _pdf_paths(documents_dir: Path) -> list[Path]:
     return paths
 
 
-def _cache_key(config: ChunkConfig, model_name: str, paths: list[Path]) -> str:
+def _cache_key(config: ChunkConfig, model_name: str, chunk_model: str, paths: list[Path]) -> str:
     digest = hashlib.sha256()
-    digest.update(json.dumps([model_name, asdict(config)], sort_keys=True).encode())
+    digest.update(json.dumps([model_name, chunk_model, asdict(config)], sort_keys=True).encode())
     for path in paths:
         digest.update(path.name.encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
@@ -86,9 +86,17 @@ def build_corpus(
     model_name: str,
     documents_dir: Path | None = None,
     use_cache: bool = True,
+    chunk_model: str | None = None,
 ) -> Corpus:
+    """Chunk the PDFs and embed them with ``model_name``.
+
+    ``chunk_model`` supplies the tokenizer that sizes the chunks (default: the
+    embedding model). Fixing it lets different embedding models be compared on
+    identical chunks.
+    """
+    chunk_model = chunk_model or model_name
     paths = _pdf_paths(Path(documents_dir or settings.RAG_DOCUMENTS_DIR))
-    key = _cache_key(config, model_name, paths)
+    key = _cache_key(config, model_name, chunk_model, paths)
     meta_path, vec_path = CACHE_DIR / f"{key}.json", CACHE_DIR / f"{key}.npy"
 
     if use_cache and meta_path.exists() and vec_path.exists():
@@ -98,7 +106,7 @@ def build_corpus(
     spans: list[Span] = []
     texts: list[str] = []
     for path in paths:
-        for chunk in _chunk_document(extract_pages(path), config, model_name):
+        for chunk in _chunk_document(extract_pages(path), config, chunk_model):
             spans.append((path.stem, chunk.page_start, chunk.page_end))
             texts.append(chunk.text)
     matrix = embed_documents(texts, model_name)

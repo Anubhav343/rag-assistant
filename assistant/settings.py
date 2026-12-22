@@ -131,6 +131,7 @@ RAG_DOCUMENTS_DIR = BASE_DIR / 'documents'
 RAG_INDEX_PATH = BASE_DIR / 'faiss_index.bin'
 RAG_EMBEDDING_MODEL = os.getenv('RAG_EMBEDDING_MODEL', 'all-MiniLM-L6-v2')
 RAG_QUERY_PREFIX = os.getenv('RAG_QUERY_PREFIX', '')  # e.g. the bge query instruction
+RAG_RERANK_MODEL = os.getenv('RAG_RERANK_MODEL', 'cross-encoder/ms-marco-MiniLM-L-6-v2')
 RAG_EMBED_BATCH_SIZE = 64
 RAG_CHUNK_MAX_TOKENS = 250  # clamped to the embedding model's sequence limit
 RAG_CHUNK_OVERLAP_TOKENS = 50

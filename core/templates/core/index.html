@@ -44,6 +44,9 @@
     {% if answer %}
     <div class="answer{% if answer.refused %} refused{% endif %}">
       <p>{{ answer.text|linebreaksbr }}</p>
+      {% if answer.refused %}
+      <p class="meta">{% if answer.refusal_reason == "low_relevance" %}Declined before generation: no retrieved passage was similar enough to the question.{% else %}Declined by the model: the retrieved passages do not contain the answer.{% endif %}</p>
+      {% endif %}
       <p class="meta">retrieval {{ answer.retrieval_ms|floatformat:0 }} ms · generation {{ answer.generation_ms|floatformat:0 }} ms</p>
       {% if answer.sources %}
       <h3>Sources</h3>

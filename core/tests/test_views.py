@@ -48,6 +48,16 @@ class IndexPageTests(TempStorageMixin, TestCase):
         self.assertContains(response, "Report, p.4")
         self.assertContains(response, "cited")
 
+    def test_refusal_reason_is_shown(self):
+        for reason, expected in (
+            ("low_relevance", "Declined before generation"),
+            ("model_refusal", "Declined by the model"),
+        ):
+            refused = Answer("q?", "I cannot answer this based on the provided documents.", True, reason)
+            with mock.patch("core.views.answer_question", return_value=refused):
+                response = self.client.post(reverse("index"), {"question": "q?"})
+            self.assertContains(response, expected)
+
     def test_missing_index_is_shown_as_an_error(self):
         with mock.patch("core.views.answer_question", side_effect=IndexNotBuilt("no index")):
             response = self.client.post(reverse("index"), {"question": "q?"})

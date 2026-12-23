@@ -21,3 +21,8 @@ faiss_index.bin
 # OS generated files
 .DS_Store
 Thumbs.db
+# Temp and tool output
+*.tmp
+*.log
+.pytest_cache/
+evaluation/cache/

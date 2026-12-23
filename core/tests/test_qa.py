@@ -34,16 +34,16 @@ class AnswerQuestionTests(SimpleTestCase):
         generate.assert_not_called()
         self.assertEqual(answer.refusal_reason, "low_relevance")
 
-    def test_answer_marks_cited_sources_and_drops_weak_hits_from_the_prompt(self):
+    def test_answer_marks_cited_sources_and_keeps_weaker_hits_when_the_best_passes(self):
         hits = [hit(1, 0.8, "first"), hit(2, 0.5, "second"), hit(3, 0.1, "weak")]
         with mock.patch("core.qa.retrieve", return_value=hits), \
                 mock.patch("core.qa.generate", return_value="It was 10 [2].") as generate:
             answer = qa.answer_question("q")
         self.assertIn("second", generate.call_args.args[0])
-        self.assertNotIn("weak", generate.call_args.args[0])
+        self.assertIn("weak", generate.call_args.args[0])
         self.assertFalse(answer.refused)
-        self.assertEqual([s.number for s in answer.sources], [1, 2])
-        self.assertEqual([s.cited for s in answer.sources], [False, True])
+        self.assertEqual([s.number for s in answer.sources], [1, 2, 3])
+        self.assertEqual([s.cited for s in answer.sources], [False, True, False])
         self.assertEqual(answer.sources[1].pages, "p.2")
 
     def test_model_refusal_is_reported_and_cites_nothing(self):

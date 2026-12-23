@@ -136,6 +136,9 @@ RAG_EMBED_BATCH_SIZE = 64
 RAG_CHUNK_MAX_TOKENS = 250  # clamped to the embedding model's sequence limit
 RAG_CHUNK_OVERLAP_TOKENS = 50
 RAG_TOP_K = 5
+RAG_RETRIEVAL_MODE = os.getenv('RAG_RETRIEVAL_MODE', 'hybrid')  # 'hybrid' (dense + BM25) or 'dense'
+RAG_RETRIEVAL_DEPTH = 50  # candidates taken from each retriever before fusion
+RAG_RRF_K = 60
 RAG_MIN_SCORE = float(os.getenv('RAG_MIN_SCORE', '0.30'))  # cosine; provisional, tuned by the answer eval
 MAX_UPLOAD_MB = 50
 

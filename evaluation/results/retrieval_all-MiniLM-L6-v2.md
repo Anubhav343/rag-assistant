@@ -39,7 +39,7 @@
 | tok-250 | NVIDIA Form 10K | 14 | 0.79 | 0.45 |
 | tok-250 | the-great-gatsby | 14 | 0.93 | 0.71 |
 
-## Score threshold sweep (`tok-200`, top-1 cosine score)
+## Score threshold sweep (`tok-250`, top-1 cosine score)
 
 Tuned on this same question set, so treat the suggested value as provisional.
 
@@ -47,13 +47,13 @@ Tuned on this same question set, so treat the suggested value as provisional.
 |---|---|---|---|
 | 0.20 | 1.00 | 0.10 | 0.55 |
 | 0.25 | 1.00 | 0.10 | 0.55 |
-| 0.30 | 1.00 | 0.10 | 0.55 |
-| 0.35 | 1.00 | 0.30 | 0.65 |
-| 0.40 | 0.95 | 0.30 | 0.63 |
-| 0.45 | 0.90 | 0.30 | 0.60 |
-| 0.50 | 0.88 | 0.30 | 0.59 |
-| 0.55 | 0.74 | 0.50 | 0.62 |
-| 0.60 | 0.57 | 0.70 | 0.64 |
-| 0.65 | 0.24 | 1.00 | 0.62 |
+| 0.30 | 0.98 | 0.20 | 0.59 |
+| 0.35 | 0.95 | 0.30 | 0.63 |
+| 0.40 | 0.93 | 0.30 | 0.61 |
+| 0.45 | 0.93 | 0.30 | 0.61 |
+| 0.50 | 0.83 | 0.40 | 0.62 |
+| 0.55 | 0.64 | 0.60 | 0.62 |
+| 0.60 | 0.38 | 1.00 | 0.69 |
+| 0.65 | 0.26 | 1.00 | 0.63 |
 
-Top-1 score, answerable: median 0.61, min 0.36, max 0.77. Unanswerable: median 0.55, min 0.16, max 0.62.
+Top-1 score, answerable: median 0.59, min 0.30, max 0.76. Unanswerable: median 0.53, min 0.15, max 0.60.

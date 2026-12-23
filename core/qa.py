@@ -36,7 +36,9 @@ class Answer:
 def answer_question(question: str, top_k: int | None = None, min_score: float | None = None) -> Answer:
     """Answer ``question`` from the indexed documents.
 
-    Refuses without calling the model when no retrieved chunk reaches ``min_score``.
+    Refuses without calling the model when the best retrieved chunk's cosine
+    similarity is below ``min_score``; otherwise every retrieved chunk is used,
+    since hybrid retrieval can rank a lexical match above a dense one.
     """
     question = question.strip()
     if not question:
@@ -45,7 +47,9 @@ def answer_question(question: str, top_k: int | None = None, min_score: float | 
     min_score = settings.RAG_MIN_SCORE if min_score is None else min_score
 
     started = time.perf_counter()
-    hits = [hit for hit in retrieve(question, top_k) if hit.score >= min_score]
+    hits = retrieve(question, top_k)
+    if not any(hit.score >= min_score for hit in hits):
+        hits = []
     retrieval_ms = (time.perf_counter() - started) * 1000
 
     if not hits:
